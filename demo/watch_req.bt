@@ -1,0 +1,57 @@
+// watch_req.bt - per-request timeline of serve, from the kernel's view.
+// For every 20th request prints, for each phase, how long it ran and how
+// long it was READY but not on a CPU ("waited"): pushed off, or woken
+// but not yet running. Needs serve built with serve_mark().
+// Usage: sudo bpftrace demo/watch_req.bt   (path below is absolute)
+
+uprobe:/home/chaitanya/Chaitanya/os-project/final/repo/harness/serve:serve_mark
+{
+  $now = nsecs;
+  if (arg1 == 1) {
+    @q[tid] = ($now - arg2) / 1000;
+    @tot[tid] = 0;
+  } else {
+    $p = @ph[tid];
+    @wall[tid, $p] = ($now - @ps[tid]) / 1000;
+    @wt[tid, $p] = @rdy[tid] / 1000;
+    @tot[tid] = @tot[tid] + @rdy[tid] / 1000;
+  }
+  @rdy[tid] = 0;
+  @ps[tid] = $now;
+  @ph[tid] = arg1 == 5 ? 9 : arg1;
+
+  if (arg1 == 5) {
+    @waited_per_request_us = hist(@tot[tid]);
+    if (arg0 % 20 == 0) {
+      $g = @wall[tid, 2] > 0 ? 2 : 3;
+      printf("req %5d | start late %5d us | compute: ran %4d, waited %5d | GPU wait %s: %s %4d, waited %5d | compute: ran %4d, waited %5d | total waited %5d us\n",
+        arg0, @q[tid],
+        @wall[tid, 1] - @wt[tid, 1], @wt[tid, 1],
+        $g == 2 ? "(spin) " : "(sleep)", $g == 2 ? "spun " : "slept",
+        @wall[tid, $g] - @wt[tid, $g], @wt[tid, $g],
+        @wall[tid, 4] - @wt[tid, 4], @wt[tid, 4],
+        @tot[tid]);
+    }
+    delete(@wall[tid, 1]); delete(@wall[tid, 2]); delete(@wall[tid, 3]); delete(@wall[tid, 4]);
+    delete(@wt[tid, 1]); delete(@wt[tid, 2]); delete(@wt[tid, 3]); delete(@wt[tid, 4]);
+  }
+}
+
+// READY starts: pushed off while still wanting to run, or woken up.
+tracepoint:sched:sched_switch
+/@ph[args->prev_pid] && args->prev_state == 0/
+{ @rs[args->prev_pid] = nsecs; }
+
+tracepoint:sched:sched_wakeup
+/@ph[args->pid]/
+{ @rs[args->pid] = nsecs; }
+
+// READY ends: back on a CPU.
+tracepoint:sched:sched_switch
+/@ph[args->next_pid] && @rs[args->next_pid]/
+{
+  @rdy[args->next_pid] = @rdy[args->next_pid] + (nsecs - @rs[args->next_pid]);
+  delete(@rs[args->next_pid]);
+}
+
+END { clear(@q); clear(@tot); clear(@wall); clear(@wt); clear(@rdy); clear(@ps); clear(@ph); clear(@rs); }

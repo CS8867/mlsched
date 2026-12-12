@@ -1,0 +1,40 @@
+### label=alone sched=eevdf batch_threads=0 llama_threads=4
+| model                          |       size |     params | backend    | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --------------: | -------------------: |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       4 |           pp128 |        295.13 ± 1.57 |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       4 |            tg64 |         46.24 ± 0.15 |
+
+build: 4f96610 (1)
+
+### label=eevdf sched=eevdf batch_threads=12 llama_threads=4
+| model                          |       size |     params | backend    | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --------------: | -------------------: |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       4 |           pp128 |         52.68 ± 4.70 |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       4 |            tg64 |         10.07 ± 1.10 |
+
+build: 4f96610 (1)
+
+### label=v2 sched=mlsched batch_threads=12 llama_threads=4
+| model                          |       size |     params | backend    | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --------------: | -------------------: |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       4 |           pp128 |        41.14 ± 14.06 |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       4 |            tg64 |          1.54 ± 0.05 |
+
+build: 4f96610 (1)
+
+### label=v2_b3000 sched=mlsched batch_threads=12 llama_threads=4
+| model                          |       size |     params | backend    | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --------------: | -------------------: |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       4 |           pp128 |         29.85 ± 0.18 |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       4 |            tg64 |          2.80 ± 0.16 |
+
+build: 4f96610 (1)
+
+### label=v3 sched=mlsched batch_threads=12 llama_threads=4
+| model                          |       size |     params | backend    | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | ------: | --------------: | -------------------: |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       4 |           pp128 |        155.26 ± 1.85 |
+| qwen2 1B Q4_K - Medium         | 462.96 MiB |   630.17 M | CPU        |       4 |            tg64 |         41.21 ± 1.00 |
+
+build: 4f96610 (1)
+

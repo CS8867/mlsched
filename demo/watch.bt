@@ -1,0 +1,16 @@
+tracepoint:sched:sched_wakeup
+/strncmp(args->comm, "serve", 5) == 0/
+{ @w[args->pid] = nsecs; }
+
+tracepoint:sched:sched_switch
+/strncmp(args->next_comm, "serve", 5) == 0 && @w[args->next_pid]/
+{
+  $d = (nsecs - @w[args->next_pid]) / 1000;
+  delete(@w[args->next_pid]);
+  @wait_us = hist($d);
+  @n++;
+  if (@n % 50 == 0) {
+    printf("cpu %2d: %-15s -> serve   waited %6d us\n", cpu, args->prev_comm, $d);
+  }
+}
+END { clear(@w); clear(@n); }
