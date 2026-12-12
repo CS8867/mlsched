@@ -89,3 +89,29 @@ the sched_ext C examples. Baseline `scx_lavd` from the sched-ext/scx project.
 llama.cpp from ggml-org. The harness, the scheduling policy and the experiments
 are this project's own work; AI assistance (Claude) was used for coding and
 debugging, as permitted by the course.
+
+## Notes on paths
+
+- llama.cpp: the scripts expect the copied binary at `~/llama.cpp/build/bin/serve-llama-bench`
+  (`cp ~/llama.cpp/build/bin/llama-bench ~/llama.cpp/build/bin/serve-llama-bench`).
+  Override with `BENCH=...` and `MODEL=...`.
+- Model: Qwen2.5-0.5B-Instruct, `qwen2.5-0.5b-instruct-q4_k_m.gguf` from
+  https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF
+
+## Live demo (as in the video)
+
+Needs `bpftrace` (`sudo apt install bpftrace`). `serve` calls an empty marker
+function `serve_mark()` at each phase of each request, so the watcher can show
+per-request timelines; it does not change serve's behaviour.
+
+Two terminals, from the repository root:
+
+    # right: per-request view (every 20th request: ran vs. waited-for-CPU per phase)
+    sudo bpftrace demo/watch_req.bt
+    # left: EEVDF run, load scx_mlsched, same run, then llama.cpp under both
+    sudo ./demo/demo.sh
+
+`demo/watch_all.bt` gives a per-second view (wake-up waits, times pushed off a
+CPU, CPUs used) that also works for llama.cpp. `watch_req.bt` contains the
+absolute path to `harness/serve`; edit its first `uprobe:` line if your
+checkout is elsewhere.
